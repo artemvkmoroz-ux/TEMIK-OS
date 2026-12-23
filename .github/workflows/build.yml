@@ -1,0 +1,84 @@
+name: Build TEMIK OS ISO
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fix permissions
+        run: |
+          chmod +x profile/profiledef.sh
+          chmod +x profile/airootfs/usr/local/bin/temikos-update.sh
+
+      - name: Update system and install tools
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm archiso git squashfs-tools sbsigntools shim-signed openssl mtools dosfstools xorriso
+
+      - name: Build ISO
+        run: |
+          set -e
+          mkdir -p /tmp/work /tmp/out
+          mkarchiso -v -w /tmp/work -o /tmp/out ./profile
+
+      - name: Sign UEFI binaries (shim + MOK)
+        run: |
+          set -e
+          openssl req -new -x509 -newkey rsa:2048 \
+            -keyout /tmp/MOK.key -out /tmp/MOK.crt \
+            -days 3650 -nodes \
+            -subj "/CN=TEMIK OS MOK/"
+          openssl x509 -outform DER -in /tmp/MOK.crt -out /tmp/MOK.cer
+
+          mkdir -p /tmp/iso_mount /tmp/iso_work
+          mount -o loop,ro /tmp/out/*.iso /tmp/iso_mount
+          cp -a /tmp/iso_mount/. /tmp/iso_work/
+          umount /tmp/iso_mount
+
+          if [ -f /tmp/iso_work/EFI/BOOT/grubx64.efi ]; then
+            sbsign --key /tmp/MOK.key --cert /tmp/MOK.crt \
+              --output /tmp/iso_work/EFI/BOOT/grubx64.efi \
+              /tmp/iso_work/EFI/BOOT/grubx64.efi
+          fi
+
+          if [ -f /tmp/iso_work/arch/boot/x86_64/vmlinuz-linux ]; then
+            sbsign --key /tmp/MOK.key --cert /tmp/MOK.crt \
+              --output /tmp/iso_work/arch/boot/x86_64/vmlinuz-linux \
+              /tmp/iso_work/arch/boot/x86_64/vmlinuz-linux
+          fi
+
+          if [ -f /usr/share/shim-signed/shimx64.efi ]; then
+            cp /usr/share/shim-signed/shimx64.efi /tmp/iso_work/EFI/BOOT/BOOTx64.EFI
+          fi
+          if [ -f /usr/share/shim-signed/mmx64.efi ]; then
+            cp /usr/share/shim-signed/mmx64.efi /tmp/iso_work/EFI/BOOT/mmx64.efi
+          fi
+          cp /tmp/MOK.cer /tmp/iso_work/EFI/BOOT/MOK.cer
+
+          xorriso -as mkisofs \
+            -iso-level 3 \
+            -full-iso9660-filenames \
+            -volid "TEMIK_OS" \
+            -eltorito-alt-boot \
+            -e EFI/BOOT/efiboot.img \
+            -no-emul-boot \
+            -isohybrid-gpt-basdat \
+            -o /tmp/out/TEMIK-OS-signed.iso \
+            /tmp/iso_work
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: TEMIK-OS-ISO
+          path: /tmp/out/*.iso
