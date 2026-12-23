@@ -20,6 +20,7 @@ jobs:
         run: |
           chmod +x profile/profiledef.sh
           chmod +x profile/airootfs/usr/local/bin/temikos-update.sh
+          chmod +x profile/airootfs/usr/local/bin/temik-store.sh
 
       - name: Update system and install tools
         run: |
