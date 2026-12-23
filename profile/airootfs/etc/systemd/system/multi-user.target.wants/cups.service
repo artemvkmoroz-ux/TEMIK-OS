@@ -1,0 +1,10 @@
+[Unit]
+Description=CUPS Scheduler
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/cupsd -f
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
