@@ -35,3 +35,6 @@ mtools
 ntfs-3g
 parted
 gparted
+syslinux
+python-yaml
+qt5-svg
