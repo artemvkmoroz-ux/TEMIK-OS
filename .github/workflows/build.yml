@@ -24,7 +24,7 @@ jobs:
       - name: Update system and install tools
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm archiso git squashfs-tools mtools dosfstools xorriso
+          pacman -S --noconfirm archiso git squashfs-tools mtools dosfstools xorriso grub syslinux
 
       - name: Build ISO
         run: |
