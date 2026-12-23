@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=TEMIK OS Update
+Exec=/usr/local/bin/temikos-update.sh
+X-GNOME-Autostart-enabled=true
