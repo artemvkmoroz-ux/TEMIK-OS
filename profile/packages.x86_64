@@ -26,3 +26,12 @@ yad
 zenity
 imagemagick
 feh
+calamares
+efibootmgr
+grub
+os-prober
+dosfstools
+mtools
+ntfs-3g
+parted
+gparted
