@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TEMIK Store
+Comment=Магазин приложений ТЁМИКOS
+Exec=/usr/local/bin/temik-store.sh
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
