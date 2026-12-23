@@ -14,4 +14,6 @@ airootfs_image_tool_options=('-comp' 'xz' '-Xbcj' 'x86' '-b' '1M' '-Xdict-size' 
 file_permissions=(
   ["/etc/shadow"]="0:0:400"
   ["/usr/local/bin/temikos-update.sh"]="0:0:755"
+  ["/etc/calamares"]="0:0:755"
+  ["/etc/calamares/branding/temikos"]="0:0:755"
 )
