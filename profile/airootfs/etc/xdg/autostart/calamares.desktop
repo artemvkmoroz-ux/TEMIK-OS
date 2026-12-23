@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Установить ТЁМИКOS
+Exec=calamares
+Icon=system-software-install
+Terminal=false
+X-GNOME-Autostart-enabled=true
