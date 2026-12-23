@@ -24,7 +24,22 @@ jobs:
       - name: Update system and install tools
         run: |
           pacman -Syu --noconfirm
-          pacman -S --noconfirm archiso git squashfs-tools mtools dosfstools xorriso grub syslinux
+          pacman -S --noconfirm archiso git squashfs-tools mtools dosfstools xorriso grub syslinux base-devel
+
+      - name: Build Calamares from AUR into local repo
+        run: |
+          set -e
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+          su - builder -c "
+            git clone https://aur.archlinux.org/calamares.git /tmp/calamares
+            cd /tmp/calamares
+            makepkg -s --noconfirm
+          "
+          mkdir -p /repo
+          cp /tmp/calamares/calamares-*.pkg.tar.zst /repo/
+          cd /repo
+          repo-add custom.db.tar.gz calamares-*.pkg.tar.zst
 
       - name: Build ISO
         run: |
