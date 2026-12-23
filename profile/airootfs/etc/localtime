@@ -1,0 +1,2 @@
+mkdir -p profile/airootfs/etc
+ln -s /usr/share/zoneinfo/Europe/Moscow profile/airootfs/etc/localtime
